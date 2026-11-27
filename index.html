@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<!--
+  MANTO SAGRADO — Catálogo, coleção e gamificação de camisas de futebol
+  Estrutura: index.html (marcação semântica) + style.css (visual/temas) + script.js (lógica)
+  Acessibilidade: HTML semântico, ARIA, foco visível, skip-link, <dialog> nativo,
+  alto contraste, ajuste de fonte, modo claro/escuro, textos alternativos.
+-->
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manto Sagrado — Catálogo, Duelos e Coleção de Camisas de Futebol</title>
+  <meta name="description" content="Batalhe em duelos de camisas, explore o catálogo, monte seu vestiário e cace os mantos da sua lista de desejos.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Link para pular direto ao conteúdo (acessibilidade por teclado) -->
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+
+  <!-- ===================== CABEÇALHO FIXO ===================== -->
+  <header class="site-header" id="topo">
+
+    <!-- Barra de acessibilidade -->
+    <div class="a11y-bar" role="toolbar" aria-label="Ferramentas de acessibilidade">
+      <span class="a11y-title" id="a11yTitle">Acessibilidade:</span>
+
+      <button type="button" class="a11y-btn" id="themeToggle" aria-pressed="false">
+        <span aria-hidden="true">🌙</span> <span id="themeLabel">Modo escuro</span>
+      </button>
+
+      <div class="a11y-group" role="group" aria-label="Tamanho da fonte">
+        <button type="button" class="a11y-btn" id="fontDec" aria-label="Diminuir fonte">A−</button>
+        <button type="button" class="a11y-btn" id="fontReset" aria-label="Resetar fonte para o tamanho padrão">A</button>
+        <button type="button" class="a11y-btn" id="fontInc" aria-label="Aumentar fonte">A+</button>
+        <span class="a11y-value" id="fontValue" aria-live="polite">100%</span>
+      </div>
+
+      <button type="button" class="a11y-btn" id="contrastToggle" aria-pressed="false">
+        <span aria-hidden="true">◐</span> Alto contraste
+      </button>
+    </div>
+
+    <!-- Navbar principal -->
+    <nav class="navbar" aria-label="Navegação principal">
+      <a class="logo" href="#inicio" aria-label="Manto Sagrado — ir para o início">
+        <svg class="logo-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path d="M12 4 L3 11 L7 18 L11 15 L11 36 L29 36 L29 15 L33 18 L37 11 L28 4 Q20 10 12 4 Z" fill="#F59E0B" stroke="#FDE68A" stroke-width="1.5"/>
+          <path d="M20 16 l2.2 4.6 5 .7 -3.6 3.5 .9 5 -4.5 -2.4 -4.5 2.4 .9 -5 -3.6 -3.5 5 -.7z" fill="#064E3B"/>
+        </svg>
+        <span class="logo-text">Manto Sagrado</span>
+      </a>
+
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu">
+        <span aria-hidden="true">☰</span> Menu
+      </button>
+
+      <ul class="nav-links" id="navMenu">
+        <li><a href="#inicio" class="nav-link">Início</a></li>
+        <li><a href="#duelo" class="nav-link">Duelo de Mantos</a></li>
+        <li><a href="#catalogo" class="nav-link">Catálogo</a></li>
+        <li><a href="#vestiario" class="nav-link">Meu Vestiário</a></li>
+        <li><a href="#contato" class="nav-link">Contato</a></li>
+      </ul>
+
+      <button type="button" class="btn btn-login" id="loginBtn" aria-haspopup="dialog">
+        <span aria-hidden="true">👤</span> <span id="loginLabel">Entrar</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+
+    <!-- ===================== HERO / CARROSSEL ===================== -->
+    <section id="inicio" class="hero" aria-labelledby="heroTitulo">
+      <h1 id="heroTitulo" class="sr-only">Manto Sagrado — a casa dos colecionadores de camisas de futebol</h1>
+
+      <div class="carousel" id="carousel" role="region" aria-roledescription="carrossel" aria-label="Destaques do Manto Sagrado">
+        <div class="slides" id="carouselSlides" aria-live="off">
+
+          <!-- Slide 1 -->
+          <article class="slide slide-1" role="group" aria-roledescription="slide" aria-label="1 de 3">
+            <div class="slide-text">
+              <p class="slide-kicker">Lançamentos da temporada</p>
+              <h2>Os mantos de 2024 chegaram ao vestiário</h2>
+              <p>Explore as camisas mais recentes de clubes e seleções e adicione as suas favoritas à lista de desejos.</p>
+              <a class="btn" href="#catalogo">Ver catálogo</a>
+            </div>
+            <div class="slide-art">
+              <img data-shirt="14" alt="Camisa reserva azul da Seleção Brasileira 2024" width="200" height="200">
+              <img data-shirt="15" alt="Camisa rosa do Inter Miami 2024" width="200" height="200">
+            </div>
+          </article>
+
+          <!-- Slide 2 -->
+          <article class="slide slide-2" role="group" aria-roledescription="slide" aria-label="2 de 3" hidden>
+            <div class="slide-text">
+              <p class="slide-kicker">Retrô histórico</p>
+              <h2>Camisas que viraram lenda</h2>
+              <p>De Brasil 2002 à Argentina de 1986: revisite os mantos que marcaram a história das Copas.</p>
+              <a class="btn" href="#catalogo" data-filter-preset="Retrô">Ver camisas retrô</a>
+            </div>
+            <div class="slide-art">
+              <img data-shirt="1" alt="Camisa amarela da Seleção Brasileira da Copa de 2002" width="200" height="200">
+              <img data-shirt="3" alt="Camisa listrada azul e branca da Argentina de 1986" width="200" height="200">
+            </div>
+          </article>
+
+          <!-- Slide 3 -->
+          <article class="slide slide-3" role="group" aria-roledescription="slide" aria-label="3 de 3" hidden>
+            <div class="slide-text">
+              <p class="slide-kicker">Minijogo</p>
+              <h2>Duelo de Mantos: qual camisa é a melhor?</h2>
+              <p>Vote em confrontos 1x1, ajude a montar o ranking da comunidade e descubra o manto mais amado.</p>
+              <a class="btn" href="#duelo">Entrar no duelo</a>
+            </div>
+            <div class="slide-art slide-art-vs">
+              <img data-shirt="1" alt="Camisa amarela do Brasil 2002" width="200" height="200">
+              <span class="vs-badge" aria-hidden="true">VS</span>
+              <img data-shirt="2" alt="Camisa azul da França 1998" width="200" height="200">
+            </div>
+          </article>
+        </div>
+
+        <div class="carousel-controls">
+          <button type="button" class="btn btn-ghost" id="carPrev" aria-label="Slide anterior">‹ Anterior</button>
+          <div class="dots" id="carDots" role="group" aria-label="Escolher slide"></div>
+          <button type="button" class="btn btn-ghost" id="carPlay" aria-pressed="false" aria-label="Pausar rotação automática">⏸ Pausar</button>
+          <button type="button" class="btn btn-ghost" id="carNext" aria-label="Próximo slide">Próximo ›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== COMO FUNCIONA ===================== -->
+    <section id="como-funciona" class="section" aria-labelledby="comoTitulo">
+      <div class="container">
+        <h2 id="comoTitulo" class="section-title">Como funciona</h2>
+        <p class="section-lead">Três passos para transformar sua paixão por camisas em uma coleção organizada.</p>
+
+        <ul class="cards-3">
+          <li class="card step-card">
+            <svg class="step-ill" viewBox="0 0 120 80" role="img" aria-label="Ilustração de duas camisas frente a frente com um raio entre elas">
+              <rect x="6" y="14" width="42" height="52" rx="6" fill="#FDE047"/>
+              <rect x="72" y="14" width="42" height="52" rx="6" fill="#1E3A8A"/>
+              <path d="M62 10 L52 42 L62 42 L56 70 L74 34 L64 34 L70 10 Z" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
+            </svg>
+            <h3><span class="step-num" aria-hidden="true">1</span> Batalhe nos Duelos</h3>
+            <p>Duas camisas, um voto. Escolha seu manto favorito e suba o ranking da comunidade.</p>
+          </li>
+          <li class="card step-card">
+            <svg class="step-ill" viewBox="0 0 120 80" role="img" aria-label="Ilustração de um cabide com três camisas penduradas">
+              <rect x="10" y="10" width="100" height="6" rx="3" fill="#064E3B"/>
+              <path d="M22 18 l-10 10 5 8 6-4 0 22 22 0 0-22 6 4 5-8 -10-10 q-6 6-14 0z" fill="#10B981" transform="translate(-2 0) scale(.9)"/>
+              <path d="M22 18 l-10 10 5 8 6-4 0 22 22 0 0-22 6 4 5-8 -10-10 q-6 6-14 0z" fill="#F59E0B" transform="translate(38 0) scale(.9)"/>
+              <path d="M22 18 l-10 10 5 8 6-4 0 22 22 0 0-22 6 4 5-8 -10-10 q-6 6-14 0z" fill="#64748B" transform="translate(76 0) scale(.9)"/>
+            </svg>
+            <h3><span class="step-num" aria-hidden="true">2</span> Monte seu Vestiário</h3>
+            <p>Registre as camisas que você tem, com nome, número, tamanho e estado de conservação.</p>
+          </li>
+          <li class="card step-card">
+            <svg class="step-ill" viewBox="0 0 120 80" role="img" aria-label="Ilustração de uma estrela dourada sobre uma lupa">
+              <circle cx="50" cy="36" r="26" fill="none" stroke="#064E3B" stroke-width="6"/>
+              <line x1="70" y1="56" x2="100" y2="74" stroke="#064E3B" stroke-width="8" stroke-linecap="round"/>
+              <path d="M50 20 l5 11 12 1.5 -9 8 2.6 12 -10.6-6 -10.6 6 2.6-12 -9-8 12-1.5z" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/>
+            </svg>
+            <h3><span class="step-num" aria-hidden="true">3</span> Caça aos Mantos</h3>
+            <p>Marque a estrela nas camisas dos sonhos e acompanhe sua Wishlist até conquistá-las.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== DUELO DE MANTOS ===================== -->
+    <section id="duelo" class="section section-alt" aria-labelledby="dueloTitulo">
+      <div class="container">
+        <h2 id="dueloTitulo" class="section-title">Duelo de Mantos</h2>
+        <p class="section-lead">Qual camisa é mais bonita? Vote e ajude a definir o ranking da comunidade.</p>
+
+        <div class="duel-layout">
+          <div>
+            <div class="duel-arena" id="duelArena" aria-label="Confronto atual"></div>
+            <p class="duel-status" id="duelStatus" role="status" aria-live="polite"></p>
+            <button type="button" class="btn btn-outline" id="skipDuel">⟳ Pular este confronto</button>
+          </div>
+
+          <aside class="card ranking" aria-labelledby="rankTitulo">
+            <h3 id="rankTitulo"><span class="gold-badge" aria-hidden="true">★</span> Top 5 mais votadas pela comunidade</h3>
+            <ol class="rank-list" id="rankList"></ol>
+            <button type="button" class="btn btn-outline btn-small" id="resetVotes">Reiniciar ranking</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CATÁLOGO ===================== -->
+    <section id="catalogo" class="section" aria-labelledby="catTitulo">
+      <div class="container">
+        <h2 id="catTitulo" class="section-title">Catálogo completo</h2>
+        <p class="section-lead">Pesquise por time, jogador ou ano e filtre por país, competição, tipo e categoria.</p>
+
+        <form class="filters card" id="filterForm" role="search" aria-label="Pesquisar e filtrar camisas" novalidate>
+          <div class="field field-wide">
+            <label for="searchInput">Pesquisar (time, jogador ou ano)</label>
+            <input type="search" id="searchInput" placeholder="Ex.: Ronaldo, Flamengo, 1998" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="fCountry">País</label>
+            <select id="fCountry"><option value="all">Todos</option></select>
+          </div>
+          <div class="field">
+            <label for="fLeague">Liga / Competição</label>
+            <select id="fLeague"><option value="all">Todas</option></select>
+          </div>
+          <div class="field">
+            <label for="fType">Tipo</label>
+            <select id="fType">
+              <option value="all">Todos</option>
+              <option>Titular</option>
+              <option>Reserva</option>
+              <option>Retrô</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fCategory">Categoria</label>
+            <select id="fCategory">
+              <option value="all">Todas</option>
+              <option>Clube</option>
+              <option>Seleção</option>
+            </select>
+          </div>
+          <div class="field field-btn">
+            <button type="button" class="btn btn-outline" id="clearFilters">Limpar filtros</button>
+          </div>
+        </form>
+
+        <p class="results-count" id="resultsCount" role="status" aria-live="polite"></p>
+        <ul class="grid-shirts" id="catalogGrid" aria-label="Lista de camisas"></ul>
+        <p class="empty" id="catalogEmpty" hidden>Nenhum manto encontrado com esses filtros. Tente limpar a busca.</p>
+      </div>
+    </section>
+
+    <!-- ===================== MEU VESTIÁRIO ===================== -->
+    <section id="vestiario" class="section section-alt" aria-labelledby="vestTitulo">
+      <div class="container">
+        <h2 id="vestTitulo" class="section-title">Meu Vestiário</h2>
+        <p class="section-lead" id="vestLead">Sua coleção pessoal e sua lista de desejos em um só lugar.</p>
+
+        <h3 class="sub-title">Estatísticas do colecionador</h3>
+        <dl class="stats" id="statsBox"></dl>
+
+        <h3 class="sub-title">Minha coleção <span class="count-pill" id="collCount">0</span></h3>
+        <ul class="grid-shirts" id="collectionGrid" aria-label="Camisas da minha coleção"></ul>
+        <p class="empty" id="collectionEmpty">Seu vestiário está vazio. Use o botão “+ Minha Coleção” no catálogo para adicionar sua primeira camisa.</p>
+
+        <h3 class="sub-title">Lista de desejos <span class="count-pill" id="wishCount">0</span></h3>
+        <ul class="grid-shirts" id="wishGrid" aria-label="Camisas da lista de desejos"></ul>
+        <p class="empty" id="wishEmpty">Nenhuma camisa na lista de desejos. Toque na estrela dourada nos cards do catálogo.</p>
+      </div>
+    </section>
+
+    <!-- ===================== CONTATO / SUGESTÃO ===================== -->
+    <section id="contato" class="section" aria-labelledby="contTitulo">
+      <div class="container container-narrow">
+        <h2 id="contTitulo" class="section-title">Contato e sugestão de manto</h2>
+        <p class="section-lead">Fale com a gente ou sugira uma camisa para entrar no catálogo.</p>
+
+        <form class="card contact-form" id="contactForm" novalidate aria-describedby="contactHint">
+          <p id="contactHint" class="hint">Campos marcados com <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> são obrigatórios.</p>
+
+          <div class="field">
+            <label for="cName">Nome *</label>
+            <input type="text" id="cName" name="nome" autocomplete="name" required aria-describedby="cName-error">
+            <p class="error" id="cName-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="cEmail">E-mail *</label>
+            <input type="email" id="cEmail" name="email" autocomplete="email" required aria-describedby="cEmail-error">
+            <p class="error" id="cEmail-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="cSubject">Assunto *</label>
+            <select id="cSubject" name="assunto" required aria-describedby="cSubject-error">
+              <option value="">Selecione…</option>
+              <option value="contato">Contato geral</option>
+              <option value="sugestao">Sugestão de manto para o catálogo</option>
+              <option value="erro">Reportar um problema</option>
+            </select>
+            <p class="error" id="cSubject-error" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="field suggestion-fields" id="suggestionFields" hidden>
+            <legend>Dados da camisa sugerida</legend>
+            <div class="row">
+              <div class="field">
+                <label for="cTeam">Time / Seleção *</label>
+                <input type="text" id="cTeam" name="time" aria-describedby="cTeam-error">
+                <p class="error" id="cTeam-error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="cYear">Ano *</label>
+                <input type="text" id="cYear" name="ano" inputmode="numeric" maxlength="4" placeholder="Ex.: 1994" aria-describedby="cYear-error">
+                <p class="error" id="cYear-error" aria-live="polite"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="cMessage">Mensagem * <span class="hint-inline">(mín. 10 caracteres)</span></label>
+            <textarea id="cMessage" name="mensagem" rows="5" maxlength="600" required aria-describedby="cMessage-error cMessage-count"></textarea>
+            <p class="char-count" id="cMessage-count">0 / 600</p>
+            <p class="error" id="cMessage-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field field-check">
+            <input type="checkbox" id="cConsent" name="aceite" aria-describedby="cConsent-error">
+            <label for="cConsent">Concordo em ser contatado(a) sobre esta mensagem. *</label>
+            <p class="error" id="cConsent-error" aria-live="polite"></p>
+          </div>
+
+          <button type="submit" class="btn">Enviar mensagem</button>
+          <p class="form-success" id="contactSuccess" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== RODAPÉ ===================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-brand">Manto Sagrado</p>
+        <p>Catálogo, coleção e gamificação de camisas de futebol de clubes e seleções.</p>
+      </div>
+
+      <nav aria-label="Links rápidos do rodapé">
+        <h2 class="footer-title">Links rápidos</h2>
+        <ul>
+          <li><a href="#inicio">Início</a></li>
+          <li><a href="#duelo">Duelo de Mantos</a></li>
+          <li><a href="#catalogo">Catálogo</a></li>
+          <li><a href="#vestiario">Meu Vestiário</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="footer-title">Acessibilidade</h2>
+        <p>Projeto desenvolvido seguindo as diretrizes <strong>WCAG 2.1 níveis AA/AAA</strong>: contraste reforçado, navegação por teclado, leitores de tela, ajuste de fonte, modo escuro e alto contraste.</p>
+      </div>
+
+      <div>
+        <h2 class="footer-title">Redes sociais</h2>
+        <ul class="social">
+          <li><a href="#" aria-label="Instagram do Manto Sagrado (link ilustrativo)">Instagram</a></li>
+          <li><a href="#" aria-label="X (antigo Twitter) do Manto Sagrado (link ilustrativo)">X / Twitter</a></li>
+          <li><a href="#" aria-label="YouTube do Manto Sagrado (link ilustrativo)">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Manto Sagrado — Projeto acadêmico de desenvolvimento web. As ilustrações de camisas são representações estilizadas e não oficiais; marcas e nomes pertencem a seus respectivos titulares.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== MODAL: LOGIN / PERFIL ===================== -->
+  <dialog id="loginDialog" class="modal" aria-labelledby="loginTitulo">
+    <form id="loginForm" method="dialog" novalidate>
+      <div class="modal-head">
+        <h2 id="loginTitulo">Entrar no vestiário</h2>
+        <button type="button" class="modal-x" data-close aria-label="Fechar janela">✕</button>
+      </div>
+      <p id="loginIntro">Informe seu nome de colecionador. O login é simulado e fica salvo apenas neste navegador.</p>
+      <div class="field">
+        <label for="loginName">Nome do colecionador *</label>
+        <input type="text" id="loginName" autocomplete="nickname" maxlength="30" aria-describedby="loginName-error">
+        <p class="error" id="loginName-error" aria-live="polite"></p>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn" id="loginSubmit">Entrar</button>
+        <button type="button" class="btn btn-outline" id="logoutBtn" hidden>Sair</button>
+        <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== MODAL: ADICIONAR À COLEÇÃO ===================== -->
+  <dialog id="collectDialog" class="modal" aria-labelledby="collectTitulo">
+    <form id="collectForm" method="dialog" novalidate>
+      <div class="modal-head">
+        <h2 id="collectTitulo">Adicionar à minha coleção</h2>
+        <button type="button" class="modal-x" data-close aria-label="Fechar janela">✕</button>
+      </div>
+
+      <div class="collect-layout">
+        <figure class="collect-preview">
+          <img id="collectPreview" alt="" width="200" height="200">
+          <figcaption id="collectCaption"></figcaption>
+        </figure>
+
+        <div class="collect-fields">
+          <div class="field">
+            <label for="fName">Nome estampado nas costas *</label>
+            <input type="text" id="fName" maxlength="14" placeholder="Ex.: RONALDO" aria-describedby="fName-error">
+            <p class="error" id="fName-error" aria-live="polite"></p>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="fNumber">Número *</label>
+              <input type="number" id="fNumber" min="0" max="99" placeholder="Ex.: 9" aria-describedby="fNumber-error">
+              <p class="error" id="fNumber-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="fSize">Tamanho *</label>
+              <select id="fSize" aria-describedby="fSize-error">
+                <option value="">Selecione…</option>
+                <option>P</option><option>M</option><option>G</option><option>GG</option>
+              </select>
+              <p class="error" id="fSize-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fNote">Estado / Observação</label>
+            <input type="text" id="fNote" maxlength="80" placeholder="Ex.: Autografada, Versão Jogador" aria-describedby="fNote-error">
+            <p class="error" id="fNote-error" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn">Salvar no vestiário</button>
+        <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Aviso rápido (toast) lido por leitores de tela -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
