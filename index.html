@@ -371,14 +371,20 @@
         <h2 id="loginTitulo">Entrar no vestiário</h2>
         <button type="button" class="modal-x" data-close aria-label="Fechar janela">✕</button>
       </div>
-      <p id="loginIntro">Informe seu nome de colecionador. O login é simulado e fica salvo apenas neste navegador.</p>
+      <p id="loginIntro">Entre com seu nome de usuário e senha. Se for seu primeiro acesso, sua conta será criada automaticamente neste navegador.</p>
       <div class="field">
-        <label for="loginName">Nome do colecionador *</label>
-        <input type="text" id="loginName" autocomplete="nickname" maxlength="30" aria-describedby="loginName-error">
+        <label for="loginName">Nome de usuário *</label>
+        <input type="text" id="loginName" autocomplete="username" maxlength="30" required aria-describedby="loginName-error">
         <p class="error" id="loginName-error" aria-live="polite"></p>
       </div>
+      <div class="field">
+        <label for="loginPassword">Senha *</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" minlength="8" maxlength="72" required aria-describedby="loginPassword-error loginPassword-hint">
+        <p class="hint" id="loginPassword-hint">Use pelo menos 8 caracteres. A senha não é salva em texto puro.</p>
+        <p class="error" id="loginPassword-error" aria-live="polite"></p>
+      </div>
       <div class="modal-actions">
-        <button type="submit" class="btn" id="loginSubmit">Entrar</button>
+        <button type="submit" class="btn" id="loginSubmit">Entrar / Criar conta</button>
         <button type="button" class="btn btn-outline" id="logoutBtn" hidden>Sair</button>
         <button type="button" class="btn btn-outline" data-close>Cancelar</button>
       </div>

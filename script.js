@@ -39,6 +39,10 @@
    };
    
    /** Escapa HTML para evitar injeção ao exibir texto digitado pelo usuário. */
+   /** Chaves isoladas por conta: cada colecionador tem coleção e desejos próprios. */
+   const userStorageKey = (kind, username) =>
+     `ms_${kind}_user_${encodeURIComponent(String(username || '').trim().toLowerCase())}`;
+
    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
    ));
@@ -184,67 +188,129 @@
    })();
    
    /* ---------------------------------------------------------------------
-      5. LOGIN SIMULADO (nome do colecionador no localStorage)
+      5. LOGIN SIMULADO (contas individuais no navegador)
+      A senha é armazenada como hash SHA-256 com salt; nunca em texto puro.
+      Isto é adequado para demonstração acadêmica, não para autenticação real.
       --------------------------------------------------------------------- */
    const Auth = (() => {
      let user = store.get(KEYS.user, null);
-   
      const dialog = () => $('#loginDialog');
-     const input  = () => $('#loginName');
-   
+     const nameInput = () => $('#loginName');
+     const passwordInput = () => $('#loginPassword');
+     const ACCOUNT_KEY = 'ms_accounts';
+     const normalize = (name) => name.trim().toLocaleLowerCase('pt-BR');
+
+     const randomSalt = () => {
+       const bytes = new Uint8Array(16);
+       crypto.getRandomValues(bytes);
+       return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+     };
+     async function hashPassword(password, salt) {
+       if (!window.crypto?.subtle) {
+         throw new Error('Este navegador não oferece Web Crypto neste contexto. Abra o site em localhost ou HTTPS.');
+       }
+       const data = new TextEncoder().encode(`${salt}:${password}`);
+       const digest = await crypto.subtle.digest('SHA-256', data);
+       return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+     }
+
      function updateUI() {
-       $('#loginLabel').textContent = user ? user : 'Entrar';
+       $('#loginLabel').textContent = user || 'Entrar';
        $('#loginBtn').setAttribute('aria-label', user ? `Perfil de ${user}` : 'Entrar');
-       // Personaliza o vestiário
        $('#vestLead').textContent = user
          ? `Olá, ${user}! Esta é a sua coleção pessoal e a sua lista de desejos.`
-         : 'Sua coleção pessoal e sua lista de desejos em um só lugar.';
-       $('#loginTitulo').textContent = user ? 'Seu perfil' : 'Entrar no vestiário';
+         : 'Entre na sua conta para acessar seu vestiário pessoal.';
+       $('#loginTitulo').textContent = user ? 'Acessar uma conta' : 'Entrar no vestiário';
        $('#loginIntro').textContent = user
-         ? `Você está logado(a) como ${user}. Você pode trocar o nome ou sair.`
-         : 'Informe seu nome de colecionador. O login é simulado e fica salvo apenas neste navegador.';
-       $('#loginSubmit').textContent = user ? 'Salvar nome' : 'Entrar';
+         ? `Sessão atual: ${user}. Informe outra conta para alternar ou saia para encerrar a sessão.`
+         : 'Entre com seu nome de usuário e senha. Se for seu primeiro acesso, sua conta será criada automaticamente neste navegador.';
+       $('#loginSubmit').textContent = 'Entrar / Criar conta';
        $('#logoutBtn').hidden = !user;
      }
-   
+
      function open() {
-       input().value = user || '';
-       setError(input(), '');
+       nameInput().value = user || '';
+       passwordInput().value = '';
+       setError(nameInput(), '');
+       setError(passwordInput(), '');
        updateUI();
        dialog().showModal();
-       input().focus();
+       (user ? passwordInput() : nameInput()).focus();
      }
-   
+
+     async function submit(e) {
+       e.preventDefault();
+       const name = nameInput().value.trim();
+       const password = passwordInput().value;
+       if (name.length < 3 || !/^[\p{L}0-9._-]{3,30}$/u.test(name)) {
+         setError(nameInput(), 'Use de 3 a 30 caracteres: letras, números, ponto, hífen ou sublinhado.');
+         return;
+       }
+       setError(nameInput(), '');
+       if (password.length < 8 || password.length > 72) {
+         setError(passwordInput(), 'A senha deve ter entre 8 e 72 caracteres.');
+         return;
+       }
+       setError(passwordInput(), '');
+
+       const submitButton = $('#loginSubmit');
+       submitButton.disabled = true;
+       submitButton.textContent = 'Verificando…';
+       try {
+         const accounts = store.get(ACCOUNT_KEY, {});
+         const key = normalize(name);
+         const account = accounts[key];
+
+         if (account) {
+           const candidate = await hashPassword(password, account.salt);
+           if (candidate !== account.passwordHash) {
+             setError(passwordInput(), 'Nome de usuário ou senha incorretos.');
+             passwordInput().focus();
+             return;
+           }
+           user = account.displayName;
+           toast(`Bem-vindo(a) de volta, ${user}!`);
+         } else {
+           const salt = randomSalt();
+           const passwordHash = await hashPassword(password, salt);
+           accounts[key] = { displayName: name, salt, passwordHash, createdAt: new Date().toISOString() };
+           store.set(ACCOUNT_KEY, accounts);
+           user = name;
+           toast(`Conta criada. Bem-vindo(a), ${user}!`);
+         }
+
+         store.set(KEYS.user, user);
+         Collection.setUser(user);
+         updateUI();
+         dialog().close();
+         Locker.render();
+       } catch (error) {
+         setError(passwordInput(), error.message || 'Não foi possível validar a conta neste navegador.');
+       } finally {
+         submitButton.disabled = false;
+         submitButton.textContent = 'Entrar / Criar conta';
+       }
+     }
+
+     function logout() {
+       user = null;
+       try { localStorage.removeItem(KEYS.user); } catch (e) { /* storage indisponível */ }
+       Collection.setUser(null);
+       updateUI();
+       dialog().close();
+       toast('Você saiu da sua conta. Seus dados continuam salvos na conta.');
+       Locker.render();
+     }
+
      function init() {
        $('#loginBtn').addEventListener('click', open);
-   
-       $('#loginForm').addEventListener('submit', (e) => {
-         e.preventDefault();
-         const name = input().value.trim();
-         if (name.length < 2) return setError(input(), 'Digite um nome com pelo menos 2 caracteres.');
-         if (!/^[\p{L}0-9 ._'\-]{2,30}$/u.test(name)) return setError(input(), 'Use apenas letras, números, espaços, ponto, hífen ou apóstrofo.');
-         setError(input(), '');
-         user = name;
-         store.set(KEYS.user, user);
-         updateUI();
-         dialog().close();
-         toast(`Bem-vindo(a) ao vestiário, ${user}!`);
-         Locker.render();
-       });
-   
-       $('#logoutBtn').addEventListener('click', () => {
-         user = null;
-         try { localStorage.removeItem(KEYS.user); } catch (e) { /* ignora */ }
-         updateUI();
-         dialog().close();
-         toast('Você saiu da sua conta.');
-         Locker.render();
-       });
+       $('#loginForm').addEventListener('submit', submit);
+       $('#logoutBtn').addEventListener('click', logout);
        updateUI();
      }
      return { init, get user() { return user; } };
    })();
-   
+
    /* ---------------------------------------------------------------------
       Validação genérica: marca campo inválido e mostra mensagem
       --------------------------------------------------------------------- */
@@ -536,14 +602,44 @@
       wishlist:   [shirtId, ...]
       --------------------------------------------------------------------- */
    const Collection = (() => {
-     let collection = store.get(KEYS.collection, []);
-     let wishlist = store.get(KEYS.wishlist, []);
+     let activeUser = store.get(KEYS.user, null);
+     let collection = activeUser ? store.get(userStorageKey('collection', activeUser), []) : [];
+     let wishlist = activeUser ? store.get(userStorageKey('wishlist', activeUser), []) : [];
      let pendingShirt = null;
+
+     function persistCollection() {
+       if (activeUser) store.set(userStorageKey('collection', activeUser), collection);
+     }
+     function persistWishlist() {
+       if (activeUser) store.set(userStorageKey('wishlist', activeUser), wishlist);
+     }
+     function setUser(username) {
+       if (username && !store.get('ms_legacy_data_migrated', false)) {
+         const oldCollection = store.get(KEYS.collection, []);
+         const oldWishlist = store.get(KEYS.wishlist, []);
+         const collectionKey = userStorageKey('collection', username);
+         const wishlistKey = userStorageKey('wishlist', username);
+         try {
+           if (!localStorage.getItem(collectionKey) && oldCollection.length) store.set(collectionKey, oldCollection);
+           if (!localStorage.getItem(wishlistKey) && oldWishlist.length) store.set(wishlistKey, oldWishlist);
+         } catch (e) { /* o restante do site continua utilizável sem persistência */ }
+         store.set('ms_legacy_data_migrated', true);
+       }
+       activeUser = username || null;
+       collection = activeUser ? store.get(userStorageKey('collection', activeUser), []) : [];
+       wishlist = activeUser ? store.get(userStorageKey('wishlist', activeUser), []) : [];
+       syncWishButtons();
+     }
    
      const isWished = (id) => wishlist.includes(Number(id));
    
      /* ----- Lista de desejos ----- */
      function toggleWish(id) {
+       if (!activeUser) {
+         toast('Entre na sua conta para salvar sua lista de desejos.');
+         $('#loginBtn').click();
+         return;
+       }
        id = Number(id);
        const s = shirtById(id);
        if (isWished(id)) {
@@ -553,7 +649,7 @@
          wishlist.push(id);
          toast(`${shirtName(s)} adicionada à lista de desejos!`);
        }
-       store.set(KEYS.wishlist, wishlist);
+       persistWishlist();
        syncWishButtons();
        Locker.render();
      }
@@ -582,6 +678,11 @@
      }
    
      function openCollect(id) {
+       if (!activeUser) {
+         toast('Entre na sua conta para montar seu vestiário.');
+         $('#loginBtn').click();
+         return;
+       }
        pendingShirt = shirtById(id);
        $('#collectForm').reset();
        Object.values(F).forEach((f) => setError(f(), ''));
@@ -635,7 +736,7 @@
          note: F.note().value.trim(),
          addedAt: new Date().toISOString()
        });
-       store.set(KEYS.collection, collection);
+       persistCollection();
        dlg().close();
        toast(`${shirtName(pendingShirt)} entrou no seu vestiário!`);
        Locker.render();
@@ -645,7 +746,7 @@
        const item = collection.find((c) => c.uid === uid);
        if (!item) return;
        collection = collection.filter((c) => c.uid !== uid);
-       store.set(KEYS.collection, collection);
+       persistCollection();
        toast(`${shirtName(shirtById(item.shirtId))} removida do vestiário.`);
        Locker.render();
      }
@@ -656,7 +757,7 @@
      }
    
      return {
-       init, isWished, toggleWish, openCollect, removeItem,
+       init, isWished, toggleWish, openCollect, removeItem, setUser,
        get items() { return collection; },
        get wishes() { return wishlist; }
      };
